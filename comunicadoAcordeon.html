@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Comunicar Venda - OK Cred</title>
+  <style>
+    :root {
+      --accent: #16a34a;
+      --muted: #6b7280;
+      --bg: #f3f4f6;
+    }
+    body {
+      font-family: Inter, system-ui, Segoe UI, Roboto, "Helvetica Neue", Arial;
+      margin: 0;
+      background: var(--bg);
+      color: #0f172a;
+    }
+    .wrap {
+      max-width: 1000px;
+      margin: 40px auto;
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 8px 30px rgba(2,6,23,.08);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      padding: 16px 28px;
+      border-bottom: 1px solid #eef2ff;
+      background: linear-gradient(90deg, #eef2ff, #22c55e);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    header img.logo {
+      height: 40px;
+    }
+    main {
+      padding: 28px;
+    }
+
+    /* Accordion */
+    .accordion-item {
+      border: 1px solid #e6edf3;
+      border-radius: 8px;
+      margin-bottom: 12px;
+      overflow: hidden;
+    }
+    .accordion-header {
+      padding: 14px 18px;
+      cursor: pointer;
+      background: #f9fafb;
+      font-weight: 600;
+      font-size: 15px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: background .2s;
+    }
+    .accordion-header:hover {
+      background: #f3f4f6;
+    }
+    .accordion-header span {
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .accordion-content {
+      display: none;
+      padding: 20px;
+      background: #fff;
+    }
+    .accordion-content.active {
+      display: block;
+    }
+    label {
+      display: block;
+      font-size: 13px;
+      margin-bottom: 6px;
+    }
+    input, select {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #e6edf3;
+      border-radius: 8px;
+      font-size: 14px;
+      margin-bottom: 12px;
+    }
+    .actions {
+      margin-top: 15px;
+      display: flex;
+      justify-content: space-between;
+    }
+    button {
+      padding: 10px 18px;
+      border-radius: 8px;
+      border: 0;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.ghost {
+      background: transparent;
+      color: var(--accent);
+      border: 1px solid rgba(37,99,235,.2);
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <img src="/imagens/logo.png" alt="OK Cred" class="logo">
+      <strong>Comunicar Venda</strong>
+    </header>
+
+    <main>
+      <!-- Etapa 1 -->
+      <div class="accordion-item" id="step1">
+        <div class="accordion-header">1. Instruções <span>(clique para abrir)</span></div>
+        <div class="accordion-content">
+          <p>Leia atentamente as instruções antes de prosseguir com a comunicação de venda.<br>
+          Certifique-se de que todos os dados estão corretos. A responsabilidade pelas informações prestadas é do vendedor.</p>
+
+          <p>Acesse o Portal do Senatran 
+            <a href="https://portalservicos.senatran.serpro.gov.br" target="_blank">
+              https://portalservicos.senatran.serpro.gov.br
+            </a> 
+            e clique em <strong>“Consultar Veículo”</strong> e <strong>“Validar CRV”</strong> para conferir os dados abaixo:
+          </p>
+
+          <ul>
+            <li>NOME DO PROPRIETÁRIO;</li>
+            <li>DATA DE EMISSÃO ATUALIZADA (NO PORTAL SENATRAN);</li>
+            <li>PLACA MERCOSUL;</li>
+            <li>VEÍCULO TRANSFERIDO;</li>
+            <li>COMUNICAÇÃO DE VENDA JÁ ATIVA.</li>
+          </ul>
+
+          <p>Copie e cole os dados para maior assertividade e evitar o bloqueio da transação.</p>
+
+          <div class="actions">
+            <div></div>
+            <button type="button" onclick="goToStep(2)">Próximo</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Etapa 2 -->
+      <div class="accordion-item" id="step2">
+        <div class="accordion-header">2. Documento</div>
+        <div class="accordion-content">
+          <h3>Envio de Documento - Este passo é opcional. Deve ser utilizado apenas para ATPV-e</h3>
+          <label for="documentUpload">Selecione o documento ATPV-e referente a essa comunicação de venda</label>
+          <input type="file" id="documentUpload" accept="application/pdf">
+          <p style="font-size:13px; color:#666;">
+            O UPLOAD DE ARQUIVO É OPCIONAL, APENAS PARA FACILITAR A DIGITAÇÃO
+          </p>
+          <div style="font-size:13px; color:#444; margin-top:15px;">
+            <strong>Siga as orientações abaixo para um melhor resultado</strong>
+            <ul>
+              <li>Certifique-se que o documento seja <strong>nítido, legível</strong> e esteja no formato PDF</li>
+              <li>Usar apenas PDF, não são aceitas fotos de documento</li>
+              <li>Usar o documento <strong>ATPV-e no formato PDF</strong></li>
+              <li>O documento deve estar na vertical</li>
+              <li>Não esqueça de conferir os dados após carregar o arquivo</li>
+            </ul>
+          </div>
+
+          <div class="actions">
+            <button type="button" class="ghost" onclick="goToStep(1)">Anterior</button>
+            <button type="button" onclick="goToStep(3)">Próximo</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Etapa 3 -->
+      <div class="accordion-item" id="step3">
+        <div class="accordion-header">3. Veículo</div>
+        <div class="accordion-content">
+          <p>Informe os dados do veículo exatamente como estão no CRLV.</p>
+          <label>Placa *</label>
+          <input type="text" required>
+          <label>Renavam *</label>
+          <input type="text" required>
+          <label>Ano Fabricação *</label>
+          <input type="number" required>
+
+          <div class="actions">
+            <button type="button" class="ghost" onclick="goToStep(2)">Anterior</button>
+            <button type="button" onclick="goToStep(4)">Próximo</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Etapa 4 -->
+      <div class="accordion-item" id="step4">
+        <div class="accordion-header">4. Vendedor</div>
+        <div class="accordion-content">
+          <p>Preencha os dados do vendedor conforme documento oficial.</p>
+          <label>Nome Vendedor *</label>
+          <input type="text" required>
+          <label>CPF/CNPJ *</label>
+          <input type="text" required>
+
+          <div class="actions">
+            <button type="button" class="ghost" onclick="goToStep(3)">Anterior</button>
+            <button type="button" onclick="goToStep(5)">Próximo</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Etapa 5 -->
+      <div class="accordion-item" id="step5">
+        <div class="accordion-header">5. Comprador</div>
+        <div class="accordion-content">
+          <p>Preencha os dados do comprador corretamente. Eles constarão no comunicado oficial.</p>
+          <label>Nome Comprador *</label>
+          <input type="text" required>
+          <label>CPF/CNPJ *</label>
+          <input type="text" required>
+          <label>Telefone</label>
+          <input type="text">
+
+          <div class="actions">
+            <button type="button" class="ghost" onclick="goToStep(4)">Anterior</button>
+            <button type="button" onclick="goToStep(6)">Próximo</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Etapa 6 -->
+      <div class="accordion-item" id="step6">
+        <div class="accordion-header">6. Transação</div>
+        <div class="accordion-content">
+          <p>Informe os dados da transação conforme realizado entre comprador e vendedor.</p>
+          <label>Data da Venda *</label>
+          <input type="date" required>
+          <label>Valor da Venda *</label>
+          <input type="number" required>
+          <br>
+          <div class="actions">
+            <button type="button" class="ghost" onclick="goToStep(5)">Anterior</button>
+            <button type="submit">Comunicar Venda</button>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    // Controle do Accordion
+    document.querySelectorAll(".accordion-header").forEach(header => {
+      header.addEventListener("click", () => {
+        const content = header.nextElementSibling;
+        const isActive = content.classList.contains("active");
+
+        // Fecha todos
+        document.querySelectorAll(".accordion-content").forEach(c => c.classList.remove("active"));
+
+        if (!isActive) {
+          content.classList.add("active");
+        }
+      });
+    });
+
+    // Funções de navegação
+    function goToStep(step) {
+      document.querySelectorAll(".accordion-content").forEach(c => c.classList.remove("active"));
+      document.querySelector("#step" + step + " .accordion-content").classList.add("active");
+      document.querySelector("#step" + step).scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    // Abre a primeira etapa no início
+    goToStep(1);
+  </script>
+</body>
+</html>

@@ -1,0 +1,442 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Autocadastro - Fluxo</title>
+  <style>
+    :root{--accent:#16a34a;--muted:#6b7280;--bg:#f3f4f6}
+    body{font-family:Inter,system-ui,Segoe UI,Roboto,"Helvetica Neue",Arial;margin:0;background:var(--bg);color:#0f172a}
+.wrap{max-width:1140px;margin:40px auto;background:#fff;border-radius:12px;box-shadow:0 8px 30px rgba(2,6,23,.08);overflow:hidden;padding:20px}
+    
+    /* topo */
+    header{padding:16px 28px;background:linear-gradient(90deg,#f1f5f9,#22c55e);color:#0f172a;display:flex;align-items:center;gap:12px}
+    header img{height:32px}
+    header h1{margin:0;font-size:18px}
+    
+    main{padding:28px}
+    .steps{display:flex;gap:8px;margin-bottom:18px}
+    .step{flex:1;padding:8px 10px;border-radius:8px;text-align:center;font-size:13px;background:#f8fafc;color:var(--muted);display:flex;align-items:center;justify-content:center;gap:6px}
+    .step.active{background:var(--accent);color:#fff;font-weight:600}
+    
+    /* layout imagem + formulario */
+.step-layout{display:grid;grid-template-columns:1fr 2fr;gap:24px;align-items:flex-start}
+.step-img img{max-width:100%;border-radius:12px;box-shadow:0 4px 12px rgba(0,0,0,.12)}
+
+form{display:grid;gap:16px}
+.row { display: flex; gap: 16px; flex-wrap: wrap; }
+.col { display: flex; flex-direction: column; }
+.col-small { flex: 0.45; min-width: 140px; }  /* campos curtos */
+.col-large { 
+  flex: 1; 
+  min-width: 220px; 
+  margin-left: 16px; /* espaço extra entre colunas */
+}
+.col-large { flex: 1; min-width: 220px; }     /* campos longos */
+
+    label{display:block;font-size:13px;margin-bottom:6px}
+    input[type=text],input[type=email],input[type=password],input[type=date],select{width:100%;padding:12px;border:1px solid #e6edf3;border-radius:8px;font-size:14px}
+    .small{font-size:12px;color:var(--muted)}
+    .actions{display:flex;justify-content:space-between;gap:12px;margin-top:6px}
+    button{padding:10px 16px;border-radius:8px;border:0;background:var(--accent);color:#fff;font-weight:600;cursor:pointer}
+    button.ghost{background:transparent;color:var(--accent);border:1px solid rgba(37,99,235,.12)}
+    .hint{font-size:13px;color:var(--muted)}
+    .inline{display:flex;gap:8px;align-items:center}
+    .plan{border:1px solid #e6edf3;padding:12px;border-radius:10px;display:flex;flex-direction:column;gap:8px}
+    .plan.reco{border-color:#fcd34d;box-shadow:0 6px 18px rgba(254,243,199,.6);}
+    .grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+    .strength{height:8px;border-radius:6px;background:#e6edf3;overflow:hidden}
+    .strength > i{display:block;height:100%;width:0%}
+    .strength.weak > i{background:#ef4444;width:33%}
+    .strength.fair > i{background:#f59e0b;width:66%}
+    .strength.good > i{background:#10b981;width:100%}
+    .success{padding:24px;text-align:center}
+    .success h2{margin:8px 0}
+    .muted-block{background:#f8fafc;border-radius:8px;padding:10px;border:1px dashed #e6edf3}
+    .file-input{display:flex;gap:8px;align-items:center}
+    .error{color:#b91c1c;font-size:13px}
+    
+    /* rodapé */
+    footer{padding:20px;border-top:1px solid #f1f5f9;background:#f1f5f9;text-align:center;font-size:13px;color:#0f172a}
+    footer a{color:#22c55e;text-decoration:none;margin:0 6px}
+    footer a:hover{text-decoration:underline}
+    
+    @media(max-width:720px){
+      .grid-3{grid-template-columns:1fr}
+      .row{flex-direction:column}
+      .step-layout{grid-template-columns:1fr}
+    }
+
+    /*botao sms-email*/
+    .radio-options { display: flex; gap: 16px; margin-top: 8px; }
+.radio-label { display: flex; align-items: center; cursor: pointer; font-size: 13px; }
+.radio-label input { display: none; }
+.radio-custom {
+  width: 18px;
+  height: 18px;
+  border: 2px solid var(--accent);
+  border-radius: 50%;
+  margin-right: 6px;
+  position: relative;
+}
+.radio-label input:checked + .radio-custom::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 8px;
+  height: 8px;
+  background: var(--accent);
+  border-radius: 50%;
+}
+
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <img src="/imagens/logo.png" alt="Logo" />
+      <h1>Autocadastro OK Cred</h1>
+    </header>
+
+    <main>
+      <div class="steps" id="steps">
+  <div class="step active" data-step="1">1. E-mail</div>
+  <div class="step" data-step="2">2. Empresa & Responsável</div>
+  <div class="step" data-step="2.3">2. Validação</div>
+  <div class="step" data-step="3">3. Senha</div>
+  <div class="step" data-step="4">4. Serviço & Plano</div>
+  <div class="step" data-step="5">5. Confirmação</div>
+</div>
+
+      <form id="flow">
+        <!-- Step 1 -->
+        <section data-step="1">
+          <div class="step-layout">
+            <div class="step-img">
+              <img src="/imagens/vericar_banner_2.png" alt="Imagem ilustrativa passo 1">
+            </div>
+            <div class="step-form">
+              <label for="email">Digite seu E-mail</label>
+              <input id="email" type="email" required placeholder="seu@exemplo.com" />
+              <div class="inline">
+                <button type="button" id="toStep2">Cadastrar</button>
+                <a class="hint" href="#">Já possui conta? Acesse aqui.</a>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Step 2 -->
+<section data-step="2" style="display:none">
+  <div class="step-layout">
+    <div class="step-img">
+      <img src="/imagens/me-proteja-1-1-600x651.png" alt="Imagem ilustrativa passo 2">
+    </div>
+    <div class="step-form">
+      
+      <div class="row">
+        <div class="col col-small">
+          <label for="cnpj">CNPJ</label>
+          <input id="cnpj" type="text" placeholder="__.___.___/____-__" required />
+        </div>
+        <div class="col col-large">
+          <label for="companyName">Nome Empresarial</label>
+          <input id="companyName" type="text"  />
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="col col-small">
+          <label for="cpf">CPF do Responsável</label>
+          <input id="cpf" type="text" required placeholder="___.___.___-__" />
+        </div>
+        <div class="col col-large">
+          <label for="responsibleName">Nome do Responsável Legal</label>
+          <input id="responsibleName" type="text" required />
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="col col-small">
+          <label for="birth">Data de Fundação</label>
+          <input id="birth" type="date" required />
+        </div>
+        <div class="col col-large">
+          <label for="tradeName">Nome Fantasia</label>
+          <input id="tradeName" type="text" />
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="col col-small">
+          <label for="phone">Telefone celular com WhatsApp</label>
+          <input id="phone" type="text" required placeholder="(99) 9 9999-9999" />
+        </div>
+        <div class="col col-large">
+          <label for="email2">E-mail</label>
+          <input id="email2" type="email" placeholder="seu@exemplo.com" />
+        </div>
+      </div>
+
+<div class="row">
+  <div class="col col-small">
+    <label>Confirmação</label>
+    <div class="muted-block">
+      Como deseja receber o código de confirmação?
+      <div class="radio-options">
+        <label class="radio-label">
+          <input type="radio" name="codeDelivery" value="email" checked />
+          <span class="radio-custom"></span>
+          E-mail
+        </label>
+        <label class="radio-label">
+          <input type="radio" name="codeDelivery" value="sms" />
+          <span class="radio-custom"></span>
+          SMS
+        </label>
+      </div>
+    </div>
+    <div style="margin-top:8px">
+      <button type="button" id="sendCode">Enviar Código</button>
+      <span id="codeStatus" class="small" style="margin-left:8px"></span>
+    </div>
+  </div>
+  <div class="col col-large file-input">
+    <div style="margin-top:50px">
+  <label for="doc">Anexar documento (opcional)</label>
+  <input id="doc" type="file" />
+  <div class="small">Envie DOC ou JPG do responsável (demo).</div>
+</div>
+  </div>
+</div>
+
+      <div class="actions">
+        <button type="button" class="ghost" id="backTo1">Voltar</button>
+        <button type="button" id="toStep3">Próximo</button>
+      </div>
+      
+    </div>
+  </div>
+</section>
+
+<!-- Step 2.3 - Confirmação de Código -->
+<section data-step="2.3" style="display:none">
+  <div class="step-layout">
+    <div class="step-img">
+      <img src="/imagens/me-proteja-1-1-600x651.png" alt="Imagem ilustrativa passo 2.3">
+    </div>
+    <div class="step-form">
+      <label for="codeInput">Digite o código enviado</label>
+      <input id="codeInput" type="text" placeholder="Código de confirmação" />
+      <div class="actions">
+        <button type="button" class="ghost" id="backTo2_from23">Voltar</button>
+        <button type="button" id="toStep3_from23">Confirmar e Continuar</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+        <!-- Step 3 -->
+        <section data-step="3" style="display:none">
+          <div class="step-layout">
+            <div class="step-img">
+              <img src="/imagens/CAROK-1-768x461.png" alt="Imagem ilustrativa passo 3">
+            </div>
+            <div class="step-form">
+              <label for="pwd">Crie uma senha</label>
+              <input id="pwd" type="password" minlength="8" required />
+              <div class="strength" id="strength"><i></i></div>
+              <div class="small" id="strengthText">Use pelo menos 8 caracteres, misture letras e números.</div>
+              <label for="pwd2">Confirme a senha</label>
+              <input id="pwd2" type="password" required />
+              <div><input id="terms" type="checkbox" /> <label for="terms" class="small">Aceito os <a href="#">Termos de Uso</a> e a <a href="#">Política de Privacidade</a></label></div>
+              <div class="actions">
+                <button type="button" class="ghost" id="backTo2">Voltar</button>
+                <button type="button" id="toStep4">Próximo</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Step 4 -->
+        <section data-step="4" style="display:none">
+          <div class="step-layout">
+            <div class="step-img">
+              <img src="/imagens/CAROK-1-768x461.png" alt="Imagem ilustrativa passo 4">
+            </div>
+            <div class="step-form">
+              <label>Quais serviços deseja utilizar?</label>
+              <div class="row">
+                <label><input type="checkbox" id="srv1" /> Consulta de CPF/CNPJ</label>
+                <label><input type="checkbox" id="srv2" /> Localização</label>
+                <label><input type="checkbox" id="srv3" /> Negativação</label>
+              </div>
+              <label style="margin-top:8px">Escolha seu plano</label>
+              <div class="grid-3">
+                <div class="plan">
+                  <div style="font-weight:700">Plano Popular</div>
+                  <div class="small">R$ 64,99</div>
+                  <label style="margin-top:6px"><input type="radio" name="plan" value="64.99" /> Selecionar</label>
+                </div>
+                <div class="plan reco">
+                  <div style="font-weight:700">Plano Recomendado</div>
+                  <div class="small">R$ 119,99</div>
+                  <label style="margin-top:6px"><input type="radio" name="plan" value="119.99" /> Selecionar</label>
+                </div>
+                <div class="plan">
+                  <div style="font-weight:700">Plano Pro</div>
+                  <div class="small">R$ 269,99</div>
+                  <label style="margin-top:6px"><input type="radio" name="plan" value="269.99" /> Selecionar</label>
+                </div>
+              </div>
+              <div class="actions">
+                <button type="button" class="ghost" id="backTo3">Voltar</button>
+                <button type="button" id="finish">Selecionar e Finalizar Cadastro</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Step 5 (Final) -->
+        <section data-step="5" style="display:none">
+          <div class="success">
+            <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
+            <h2>Cadastro realizado com sucesso!</h2>
+            <p class="small">Você já pode acessar o sistema com seu e-mail e senha criados.</p>
+            <div style="margin-top:12px">
+              <button type="button" id="goToLogin">Ir para Login</button>
+            </div>
+          </div>
+        </section>
+      </form>
+    </main>
+
+    <footer>
+      © 2025 OK Cred — Todos os direitos reservados. |
+      <a href="#">Termos de Uso</a> • 
+      <a href="#">Política de Privacidade</a>
+    </footer>
+  </div>
+
+  <script>
+    // --- Helpers & state
+    const state = { step:1, email:'', cnpjData: null, codeSent:false };
+    const stepsEls = document.querySelectorAll('.step');
+    const sections = document.querySelectorAll('form section');
+
+    function showStep(n){
+  state.step = n;
+  sections.forEach(s => s.style.display = (s.dataset.step === String(n) ? 'block' : 'none'));
+  stepsEls.forEach(el => el.classList.toggle('active', el.dataset.step === String(n)));
+}
+
+
+    // Simple masks (not a full mask library)
+    function digits(v){return (v||'').replace(/\D/g,'');}
+    function formatCNPJ(v){v=digits(v); if(!v) return ''; v=v.padEnd(14,' '); return v.replace(/(\d{2})(\d{3})(\d{3})(\d{4})(\d{2}).*/,'$1.$2.$3/$4-$5').replace(/\s+$/,'');}
+    function formatCPF(v){v=digits(v); return v.replace(/(\d{3})(\d{3})(\d{3})(\d{2}).*/,'$1.$2.$3-$4');}
+    function formatPhone(v){v=digits(v); if(v.length<=10) return v.replace(/(\d{2})(\d{4})(\d{0,4})/,'($1) $2-$3'); return v.replace(/(\d{2})(\d{1})(\d{4})(\d{0,4})/,'($1) $2 $3-$4');}
+
+    // --- Step navigation bindings
+
+// Step 1 → Step 2
+document.getElementById('toStep2').addEventListener('click', () => {
+  const em = document.getElementById('email');
+  if (!em.checkValidity()) { em.reportValidity(); return; }
+  state.email = em.value;
+   document.getElementById('email2').value = state.email;
+  showStep('2');
+});
+
+// Step 2 → Step 2.3 (Simulação de confirmação do código)
+document.getElementById('toStep3').addEventListener('click', () => {
+  const required = ['cnpj','responsibleName','cpf','birth','phone','email2'];
+  let ok = true;
+  required.forEach(id => { if(!document.getElementById(id).value) ok = false; });
+  if (!ok) { alert('Preencha todos os campos obrigatórios na etapa Empresa & Responsável.'); return; }
+  showStep('2.3');
+});
+
+// Step 2 → Voltar para Step 1
+document.getElementById('backTo1').addEventListener('click', () => showStep('1'));
+
+// Step 2.3 → Voltar para Step 2
+document.getElementById('backTo2_from23').addEventListener('click', () => showStep('2'));
+
+// Step 2.3 → Confirmar código e ir para Step 3
+document.getElementById('toStep3_from23').addEventListener('click', () => {
+  const code = document.getElementById('codeInput').value;
+  if (!code) { alert('Digite o código de confirmação.'); return; }
+  showStep('3');
+});
+
+// Step 3 → Voltar para Step 2.3
+document.getElementById('backTo2').addEventListener('click', () => showStep('2.3'));
+
+// Step 3 → Step 4
+document.getElementById('toStep4').addEventListener('click', () => {
+  const pwd = document.getElementById('pwd'),
+        pwd2 = document.getElementById('pwd2'),
+        terms = document.getElementById('terms');
+  if (!pwd.value || pwd.value.length < 8) { alert('Senha deve ter no mínimo 8 caracteres.'); return; }
+  if (pwd.value !== pwd2.value) { alert('Confirmação de senha divergente.'); return; }
+  if (!terms.checked) { alert('Você precisa aceitar os termos de uso.'); return; }
+  showStep('4');
+});
+
+// Step 4 → Step 5
+document.getElementById('finish').addEventListener('click', () => {
+  const plan = document.querySelector('input[name="plan"]:checked');
+  if (!plan) { alert('Escolha um plano.'); return; }
+  showStep('5');
+});
+
+// Step 5 → Login
+document.getElementById('goToLogin').addEventListener('click', () => {
+  window.location.href = "login.html";
+});
+
+
+    // --- Masks
+    const cnpj = document.getElementById('cnpj');
+    cnpj.addEventListener('input',()=> cnpj.value = formatCNPJ(cnpj.value));
+    const cpf = document.getElementById('cpf');
+    cpf.addEventListener('input',()=> cpf.value = formatCPF(cpf.value));
+    const phone = document.getElementById('phone');
+    phone.addEventListener('input',()=> phone.value = formatPhone(phone.value));
+
+    // --- Fake consulta CNPJ
+    cnpj.addEventListener('blur',()=>{
+      const v = digits(cnpj.value);
+      if(v.length===14){
+        document.getElementById('companyName').value = "Empresa Exemplo Ltda";
+        document.getElementById('tradeName').value = "Exemplo Fantasia";
+        state.cnpjData = { razao:"Empresa Exemplo Ltda", fantasia:"Exemplo Fantasia" };
+      }
+    });
+
+    // --- Envio de código fake
+    document.getElementById('sendCode').addEventListener('click', () => {
+  const delivery = document.querySelector('input[name="codeDelivery"]:checked').value;
+  const method = delivery === 'email' ? 'E-mail' : 'SMS';
+  document.getElementById('codeStatus').textContent = `Código enviado por ${method}!`;
+  state.codeSent = true;
+});
+
+
+    // --- Força da senha
+    const pwd = document.getElementById('pwd');
+    pwd.addEventListener('input',()=>{
+      const v=pwd.value, s=document.getElementById('strength'), t=document.getElementById('strengthText');
+      let cls=''; let msg='';
+      if(v.length<6){ cls='weak'; msg='Senha fraca'; }
+      else if(/\d/.test(v) && /[a-zA-Z]/.test(v)){ cls='good'; msg='Senha forte'; }
+      else { cls='fair'; msg='Senha razoável'; }
+      s.className='strength '+cls;
+      t.textContent=msg;
+    });
+  </script>
+</body>
+</html>
